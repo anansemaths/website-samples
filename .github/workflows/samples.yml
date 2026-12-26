@@ -1,0 +1,29 @@
+name: Publish website samples
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir site
+          i=1
+          for n in appiagyei hugs perfect steve randa galore unix strands beads joebee niella pellie herty girlush baby paasor dress juiceme; do
+            p=$(printf %02d $i)
+            cp "$p "*.html "site/$n.html"
+            i=$((i+1))
+          done
+          ls -l site
+          test "$(ls site | wc -l)" = 18
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
