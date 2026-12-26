@@ -1,0 +1,25 @@
+name: Publish samples
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir site
+          for z in *.zip; do if [ -f "$z" ]; then unzip -qo "$z" -d site; fi; done
+          for h in *.html; do if [ -f "$h" ]; then cp "$h" site/; fi; done
+          ls -R site
+          test -f site/appiagyei.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
